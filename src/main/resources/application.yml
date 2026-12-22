@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: shopping-assistant
+
+  # When running locally, Spring Boot starts compose.yaml (Postgres + Temporal)
+  # and wires the Postgres connection automatically. In tests, compose is skipped
+  # and Boot falls back to an in-memory H2 database.
+  docker:
+    compose:
+      file: compose.yaml
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: true
+      # Completed publications are deleted; incomplete ones stay for resubmission.
+      completion-mode: delete
+
+  temporal:
+    connection:
+      target: localhost:7233
+    namespace: default
+    workers-auto-discovery:
+      packages:
+        - dev.study.shopping
+
+orders:
+  approval:
+    # Orders above this amount wait for human approval before payment.
+    limit: 1000.00
+    timeout: PT24H
+
+payments:
+  fake-gateway:
+    # The fake gateway declines charges above this amount ("card limit").
+    card-limit: 5000.00
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,modulith
+
+logging:
+  level:
+    dev.study.shopping: INFO

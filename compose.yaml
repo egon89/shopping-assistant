@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: shopping
+      POSTGRES_USER: shopping
+      POSTGRES_PASSWORD: shopping
+    ports:
+      - "5432"   # random host port; Spring Boot discovers it
+
+  temporal:
+    # Temporal development server (in-memory) with the Web UI.
+    image: temporalio/temporal:latest
+    command: ["server", "start-dev", "--ip", "0.0.0.0"]
+    ports:
+      - "7233:7233"   # gRPC (application)
+      - "8233:8233"   # Web UI: http://localhost:8233

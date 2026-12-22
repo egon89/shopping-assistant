@@ -1,0 +1,43 @@
+### Works with IntelliJ (HTTP Client) and VS Code (REST Client extension).
+
+### Catalog
+GET http://localhost:8080/products
+
+### 1) Small order (R$ 450): confirmed right away
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{ "customerId": "5511999990000", "items": [ { "productId": "SKU-COFFEE-MAKER", "quantity": 1 } ] }
+
+### 2) Large order (R$ 3,200): stops at AWAITING_APPROVAL
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{ "customerId": "5511999990000", "items": [ { "productId": "SKU-TV", "quantity": 1 } ] }
+
+### Get the order (replace the id with the one returned above)
+GET http://localhost:8080/orders/PASTE-THE-ID-HERE
+
+### Current workflow stage (Temporal query)
+GET http://localhost:8080/orders/PASTE-THE-ID-HERE/process
+
+### Approve (signal to the workflow)
+POST http://localhost:8080/orders/PASTE-THE-ID-HERE/approval
+Content-Type: application/json
+
+{ "approved": true, "approver": "ana" }
+
+### 3) Order above the card limit (R$ 7,500): approve it and watch the compensation
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{ "customerId": "5511999990000", "items": [ { "productId": "SKU-LAPTOP", "quantity": 1 } ] }
+
+### 4) Insufficient stock
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{ "customerId": "5511999990000", "items": [ { "productId": "SKU-BOOK", "quantity": 2 } ] }
+
+### Application modules (Spring Modulith actuator)
+GET http://localhost:8080/actuator/modulith
